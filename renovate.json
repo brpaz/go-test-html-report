@@ -1,34 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:best-practices",
+    "github>brpaz/renovate-config:go",
     ":automergeMinor",
-    ":prConcurrentLimit10",
-    "security:gomodIndirectSecurityUpdates"
-  ],
-  "labels": [
-    "dependencies"
-  ],
-  "reviewers": [
-    "brpaz"
-  ],
-  "minimumReleaseAge": "3 days",
-  "vulnerabilityAlerts": {
-    "enabled": true,
-    "labels": ["security"]
-  },
-  "osvVulnerabilityAlerts": true,
-  "packageRules": [
-    {
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "github actions"
-    },
-    {
-      "description": "Digest updates have no release timestamp, which keeps minimumReleaseAge pending",
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["digest", "pin", "pinDigest"],
-      "minimumReleaseAge": null
-    }
+    ":prConcurrentLimit10"
   ]
 }
