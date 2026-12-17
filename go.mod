@@ -1,10 +1,10 @@
 module github.com/brpaz/go-test-html-report
 
-go 1.24.7
+go 1.26
 
 require (
 	github.com/stretchr/testify v1.12.1
-	github.com/urfave/cli/v3 v3.14.0
+	github.com/urfave/cli/v3 v3.15.2
 )
 
 require (
