@@ -22,6 +22,7 @@ builds:
       - darwin
     goarch:
       - amd64
+      - arm64
       - arm
     main: ./cmd/go-test-html-report
     ldflags:
