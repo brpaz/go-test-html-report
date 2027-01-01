@@ -32,7 +32,7 @@ func TestGenerator_New(t *testing.T) {
 		assert.NotNil(t, gen)
 	})
 
-	t.Run(("with missing input file"), func(t *testing.T) {
+	t.Run("with missing input file", func(t *testing.T) {
 		t.Parallel()
 		gen, err := generator.New(
 			generator.WithOutputFile("output.html"),
@@ -44,7 +44,7 @@ func TestGenerator_New(t *testing.T) {
 		assert.Nil(t, gen)
 	})
 
-	t.Run(("with missing output file"), func(t *testing.T) {
+	t.Run("with missing output file", func(t *testing.T) {
 		t.Parallel()
 		tempFile := filepath.Join(os.TempDir(), "valid.json")
 		f, _ := os.Create(tempFile)
@@ -61,7 +61,7 @@ func TestGenerator_New(t *testing.T) {
 		assert.Nil(t, gen)
 	})
 
-	t.Run(("with non-existent input file"), func(t *testing.T) {
+	t.Run("with non-existent input file", func(t *testing.T) {
 		t.Parallel()
 		gen, err := generator.New(
 			generator.WithInputFile("nonexistent.json"),
