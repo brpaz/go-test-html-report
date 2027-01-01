@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://brpaz.github.io/draftsman/schema/config.schema.json
 
-tag-format: "{{version}}"
+tag-format: "v{{version}}"
 
 breaking-section: "Breaking Changes"
 

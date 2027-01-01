@@ -26,13 +26,13 @@ tasks:
       - |
         mkdir -p {{ .REPORTS_DIR }}
         gotestsum --format testname --jsonfile reports/test-result.json \
-            --  -coverprofile={{ .REPORTS_DIR }}/coverage.out -covermode=atomic ./internal/...
+            --  -coverprofile={{ .REPORTS_DIR }}/coverage.out -covermode=atomic ./...
 
   test-with-report:
     desc: Run unit tests and generate HTML report
     cmds:
       - mkdir -p {{ .REPORTS_DIR }}
-      - go test -json ./internal/... | go run cmd/main.go -i - -o {{ .REPORTS_DIR }}/test-report.html -t "Test Report"
+      - go test -json -cover ./... | go run ./cmd/go-test-html-report -o {{ .REPORTS_DIR }}/test-report.html -t "Test Report"
 
   snapshot:
     desc: Create a snapshot release
