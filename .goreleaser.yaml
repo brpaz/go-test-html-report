@@ -45,5 +45,5 @@ archives:
         formats: [zip]
 
 changelog:
-  # Disable changelog generation as this is handled by Release Drafter.
+  # Disable changelog generation as this is handled by draftsman.
   disable: true

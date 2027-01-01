@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://brpaz.github.io/draftsman/schema/config.schema.json
+
+tag-format: "{{version}}"
+
+breaking-section: "Breaking Changes"
+
+# First match wins, so scoped rules come before the broader rule for the same type.
+# Sections render in the order they first appear here.
+categories:
+  - type: feat
+    section: "🚀 Features"
+  - type: fix
+    scope: security
+    section: "🔐 Security updates"
+  - type: security
+    section: "🔐 Security updates"
+  - type: fix
+    scope: deps
+    section: "🧩 Dependency Updates"
+    collapse-after: 5
+  - type: fix
+    section: "🐛 Bug Fixes"
+  - type: chore
+    scope: deps
+    section: "🧩 Dependency Updates"
+    collapse-after: 5
+  - type: build
+    section: "🧩 Dependency Updates"
+    collapse-after: 5
+  - type: deps
+    section: "🧩 Dependency Updates"
+    collapse-after: 5
+  - type: chore
+    section: "⚠️ Maintenance"
+  - type: refactor
+    section: "⚠️ Maintenance"
+  - type: style
+    section: "⚠️ Maintenance"
+  - type: perf
+    section: "⚠️ Maintenance"
+  - type: test
+    section: "⚠️ Maintenance"
+  - type: ci
+    section: "⚠️ Maintenance"
+  - type: docs
+    section: "📄 Documentation"
+
+footer: false
+
+# The built-in template without its version heading, which CHANGELOG.md already adds.
+template: |
+  {{range .Packages}}{{if .Name}}# {{.Name}}{{if .SuggestedVersion}} ({{.SuggestedVersion}}){{end}}
+  {{end}}{{range .Sections}}## {{.Name}}
+  {{if .Collapsed}}<details>
+  <summary>{{len .Entries}} changes</summary>
+
+  {{end}}{{range .Entries}}- {{if .Breaking}}**💥 BREAKING:** {{end}}{{.Description}}{{if .PR}} ({{if .PR.Link}}[#{{.PR.Number}}]({{.PR.Link}}){{else}}#{{.PR.Number}}{{end}}){{end}} by {{if .AuthorRef}}[@{{.AuthorRef.Login}}]({{.AuthorRef.ProfileURL}}){{else}}{{.Author}}{{end}} ({{if .CommitURL}}[{{.ShortSHA}}]({{.CommitURL}}){{else}}{{.ShortSHA}}{{end}})
+  {{end}}{{if .Collapsed}}
+  </details>
+  {{end}}
+  {{end}}{{if .Name}}{{if .CompareURL}}
+  **Full Changelog**: {{.CompareURL}}
+  {{end}}{{else}}{{if $.CompareURL}}
+  **Full Changelog**: {{$.CompareURL}}
+  {{end}}{{end}}
+  {{end}}
