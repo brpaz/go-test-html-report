@@ -1,17 +1,21 @@
-# go-test-html-report
-
-> A CLI that generates HTML reports from go test results.
-
 <div align="center">
 
+<!-- Logo: add docs/images/logo.png and uncomment.
+<img src="docs/images/logo.png" alt="Logo" width="128">
+-->
+
+# go-test-html-report
+
+[![CI](https://img.shields.io/github/actions/workflow/status/brpaz/go-test-html-report/ci.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/brpaz/go-test-html-report/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/brpaz/go-test-html-report?style=for-the-badge)](./LICENSE)
+[![Release](https://img.shields.io/github/v/release/brpaz/go-test-html-report?style=for-the-badge)](https://github.com/brpaz/go-test-html-report/releases/latest)
 ![GitHub go.mod Go version](https://img.shields.io/github/go-mod/go-version/brpaz/go-test-html-report?style=for-the-badge)
-[![Latest Release](https://img.shields.io/github/v/release/brpaz/go-test-html-report?style=for-the-badge)](https://github.com/brpaz/go-test-html-report/releases)
 [![Go Report Card](https://goreportcard.com/badge/github.com/brpaz/go-test-html-report?style=for-the-badge)](https://goreportcard.com/report/github.com/brpaz/go-test-html-report)
-[![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/brpaz/go-test-html-report/ci.yml?style=for-the-badge)](https://github.com/brpaz/go-test-html-report/actions)
 [![Codecov](https://img.shields.io/codecov/c/gh/brpaz/go-test-html-report?style=for-the-badge)](https://codecov.io/gh/brpaz/go-test-html-report)
-[![LICENSE](https://img.shields.io/github/license/brpaz/go-test-html-report?style=for-the-badge)](https://github.com/brpaz/go-test-html-report/blob/main/LICENSE)
 
 </div>
+
+> A CLI that generates HTML reports from go test results.
 
 ## 🎯 Features
 
@@ -21,15 +25,13 @@
 - Slowest tests, per-package duration and coverage.
 - Optional Markdown summary for GitHub Actions, and a non-zero exit code on failure.
 
-## 🖼️ Example Output
-
-![Screenshot](./docs/assets/images/screenshot.png)
+<p align="center">
+  <img src="docs/assets/images/screenshot.png" alt="Screenshot" width="720">
+</p>
 
 You can find a full page screenshot of the resulting report [here](./docs/assets/images/screenshot-full.png) and a full HTML example [here](./example/test-report.html).
 
-## 🚀 Getting Started
-
-### Installation
+## 🚀 Getting started
 
 **Binary install**
 
@@ -81,8 +83,6 @@ Add it as an input in your `flake.nix` and reference `packages.<system>.default`
 
 ## 🔧 Usage
 
-After installing `go-test-html-report`, you can use it to generate an HTML report from your Go test results.
-
 Pipe the output of `go test -json` into it:
 
 ```bash
@@ -120,24 +120,36 @@ go-test-html-report -i test-results.json -o report.html
 | `--help`          | `-h`  | Show help information                                      | -                |
 | `--version`       | `-v`  | Show version information                                   | -                |
 
+## 📚 Documentation
+
+The guides are in [docs](docs/).
+
 ## 🤝 Contributing
 
-Contributions are welcome! If you find a bug or have a feature request, please open an issue or submit a pull request.
+All contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## 🫶 Support
 
-If you find this project helpful and would like to support its development, there are a few ways you can contribute:
+If this project is useful to you, you can help by:
 
-[![Sponsor me on GitHub](https://img.shields.io/badge/Sponsor-%E2%9D%A4-%23db61a2.svg?&logo=github&logoColor=red&&style=for-the-badge&labelColor=white)](https://github.com/sponsors/brpaz)
+- Giving it a ⭐ on GitHub
+- [Reporting bugs and suggesting features](https://github.com/brpaz/go-test-html-report/issues)
+- [Contributing a pull request](CONTRIBUTING.md)
+- Sponsoring its development
 
-<a href="https://www.buymeacoffee.com/Z1Bu6asGV" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" style="height: auto !important;width: auto !important;" ></a>
+<div align="center">
 
-## 📩 Contact
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-db61a2?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/brpaz)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy_Me_A_Coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/Z1Bu6asGV)
 
-✉️ **Email** - [oss@brunopaz.dev](oss@brunopaz.dev)
-
-🖇️ **Source code**: [(https://github.com/brpaz/go-test-html-report)](https://github.com/brpaz/go-test-html-report)
+</div>
 
 ## 📃 License
 
-Distributed under the MIT License. See [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT license - see the [LICENSE](LICENSE) file for details.
+
+## 📩 Contact
+
+- **Email:** [oss@brunopaz.dev](mailto:oss@brunopaz.dev)
+- **Issues:** [GitHub Issues](https://github.com/brpaz/go-test-html-report/issues)
+- **Source:** [https://github.com/brpaz/go-test-html-report](https://github.com/brpaz/go-test-html-report)
