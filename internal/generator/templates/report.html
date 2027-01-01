@@ -3,454 +3,213 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{.Title}}</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <style type="text/tailwindcss">
-    @theme {
-      --font-mono: "JetBrains Mono", "Consolas", "Monaco", "Courier New", "monospace";
-    }
-  </style>
   <style>
-    /* Hide default summary arrows/markers */
-    summary {
-      list-style: none;
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f9fafb, #0d1117);
+      --card: light-dark(#ffffff, #161b22);
+      --border: light-dark(#e5e7eb, #30363d);
+      --text: light-dark(#111827, #e6edf3);
+      --muted: light-dark(#6b7280, #9198a1);
+      --pass: light-dark(#15803d, #4ade80);
+      --fail: light-dark(#b91c1c, #f87171);
+      --skip: light-dark(#a16207, #facc15);
+      --mono: "JetBrains Mono", Consolas, Monaco, "Courier New", monospace;
     }
-
-    summary::-webkit-details-marker {
-      display: none;
-    }
-
-    summary::marker {
-      display: none;
-    }
-
-    .details-icon {
-      transition: transform 0.2s ease;
-    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, sans-serif; }
+    main, header, footer { max-width: 80rem; margin: 0 auto; padding: 1.5rem; }
+    h1 { margin: 0; font-size: 1.875rem; }
+    h2 { font-size: 1.25rem; margin: 2rem 0 .75rem; }
+    a { color: inherit; }
+    .muted, footer { color: var(--muted); }
+    footer { text-align: center; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; }
+    .stat, .card { background: var(--card); border: 1px solid var(--border); border-radius: .5rem; }
+    .stat { padding: 1rem; color: var(--muted); }
+    :where(.stat strong) { color: var(--text); }
+    .stat strong { display: block; font-size: 1.5rem; }
+    .card { margin-bottom: 1rem; overflow: hidden; }
+    .card > summary, .card > .title { padding: .75rem 1rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+    input, select, button { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: .375rem; padding: .4rem .75rem; }
+    input { flex: 1; min-width: 12rem; }
+    button { cursor: pointer; }
+    summary { cursor: pointer; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { border-top: 1px solid var(--border); padding: .5rem 1rem; }
+    li li { padding-right: 0; }
+    .card > ul:first-child > li:first-child { border-top: 0; }
+    li ul { margin-top: .5rem; }
+    .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: baseline; }
+    .name { font-family: var(--mono); overflow-wrap: anywhere; }
+    .grow { flex: 1; }
+    .pass { color: var(--pass); }
+    .fail { color: var(--fail); }
+    .skip { color: var(--skip); }
+    pre { background: #111827; color: #e5e7eb; font: 12px/1.6 var(--mono); padding: 1rem; border-radius: .375rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    [hidden] { display: none; }
   </style>
 </head>
 
-<body class="bg-gray-50 font-sans">
-  <div class="min-h-screen">
-    <!-- Header -->
-    <header class="bg-white shadow-sm border-b border-gray-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="py-6">
-          <h1 class="text-3xl font-bold text-gray-900">{{.Title}}</h1>
-          <p class="mt-2 text-sm text-gray-600">Generated on {{.GeneratedAt}}</p>
-        </div>
-      </div>
-    </header>
+<body>
+  <header>
+    <h1>{{.Title}}</h1>
+    <div class="muted">Generated on {{.GeneratedAt}}</div>
+  </header>
 
-    <!-- Statistics -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-          <div class="p-5">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
-                  <span class="text-white text-sm font-semibold">T</span>
-                </div>
-              </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-gray-500 truncate">Total Tests</dt>
-                  <dd class="text-lg font-medium text-gray-900">{{.TotalTests}}</dd>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-          <div class="p-5">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-                  <span class="text-white text-sm font-semibold">✓</span>
-                </div>
-              </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-gray-500 truncate">Passed</dt>
-                  <dd class="text-lg font-medium text-green-600">{{.PassedTests}}</dd>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-          <div class="p-5">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
-                  <span class="text-white text-sm font-semibold">✗</span>
-                </div>
-              </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-gray-500 truncate">Failed</dt>
-                  <dd class="text-lg font-medium text-red-600">{{.FailedTests}}</dd>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-          <div class="p-5">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center">
-                  <span class="text-white text-sm font-semibold">⚠</span>
-                </div>
-              </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-gray-500 truncate">Skipped</dt>
-                  <dd class="text-lg font-medium text-yellow-600">{{.SkippedTests}}</dd>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-          <div class="p-5">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
-                  <span class="text-white text-sm font-semibold">⏱</span>
-                </div>
-              </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-gray-500 truncate">Duration</dt>
-                  <dd class="text-lg font-medium text-purple-600">{{printf "%.2f" .TotalDuration}}s</dd>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Failed Tests Section -->
-      {{if gt .FailedTests 0}}
-      <div class="mb-8">
-        <div class="bg-red-50 border border-red-200 rounded-lg overflow-hidden">
-          <div class="bg-red-100 px-6 py-4 border-b border-red-200">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
-                  <span class="text-white text-sm font-semibold">✗</span>
-                </div>
-              </div>
-              <div class="ml-3">
-                <h2 class="text-lg font-semibold text-red-900">Failed Tests ({{.FailedTests}})</h2>
-                <p class="text-sm text-red-700">Review these failing tests for immediate attention</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="divide-y divide-red-200">
-            {{range $suite := .TestSuites}}
-            {{range .TestCases}}
-            {{if eq .Status "fail"}}
-            <div class="p-6 bg-white">
-              <div class="flex items-start space-x-3">
-                <div class="flex-shrink-0">
-                  <span
-                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 border border-red-200">
-                    ✗ Failed
-                  </span>
-                </div>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-medium text-gray-900">{{.Name}}</h3>
-                    <span class="text-sm text-gray-500">
-                      Duration: {{formatDuration .Duration}}
-                    </span>
-                  </div>
-                  <p class="text-xs text-gray-600 mt-1">Package: {{$suite.Name}}</p>
-
-                  {{if .Output}}
-                  <div class="mt-4">
-                    <details class="group">
-                      <summary class="cursor-pointer text-sm font-medium text-red-700 hover:text-red-900">
-                        <div class="flex items-center space-x-2">
-                          <svg class="w-4 h-4 text-red-500 transition-transform duration-200 details-icon"
-                               fill="none"
-                               stroke="currentColor"
-                               viewBox="0 0 24 24">
-                            <path stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  stroke-width="2"
-                                  d="M9 5l7 7-7 7"></path>
-                          </svg>
-                          <span>
-                            <span class="details-closed">Show failure output ({{len .Output}} line(s))</span>
-                            <span class="details-open hidden">Hide failure output</span>
-                          </span>
-                        </div>
-                      </summary>
-                      <div class="mt-3 bg-gray-900 rounded-md p-4 overflow-x-auto">
-                        <pre class="text-red-400 text-xs font-mono whitespace-pre-wrap">{{range .Output}}{{.}}
-{{end}}</pre>
-                      </div>
-                    </details>
-                  </div>
-                  {{end}}
-                </div>
-              </div>
-            </div>
-            {{end}}
-            {{end}}
-            {{end}}
-          </div>
-        </div>
-      </div>
-      {{end}}
-
-      <!-- Package Controls -->
-      <div class="mb-6 flex justify-between items-center">
-        <h2 class="text-xl font-semibold text-gray-900">Test Packages</h2>
-        <div class="flex space-x-2">
-          <button id="expandAll"
-                  class="px-3 py-2 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 transition-colors duration-200 cursor-pointer">
-            Expand All
-          </button>
-          <button id="collapseAll"
-                  class="px-3 py-2 text-sm font-medium text-gray-700 bg-gray-50 border border-gray-200 rounded-md hover:bg-gray-100 transition-colors duration-200 cursor-pointer">
-            Collapse All
-          </button>
-        </div>
-      </div>
-
-      <!-- Test Suites -->
-      <div class="space-y-4">
-        {{range $index, $suite := .TestSuites}}
-        <div class="bg-white shadow rounded-lg overflow-hidden">
-          <details class="group"
-                   open>
-            <summary
-                     class="cursor-pointer bg-gray-50 px-6 py-4 border-b border-gray-200 hover:bg-gray-100 transition-colors duration-200 list-none">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-3">
-                  <svg class="w-5 h-5 text-gray-500 transition-transform duration-200 group-open:rotate-90"
-                       fill="none"
-                       stroke="currentColor"
-                       viewBox="0 0 24 24">
-                    <path stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M9 5l7 7-7 7"></path>
-                  </svg>
-                  <h2 class="text-lg font-medium text-gray-900 font-mono">{{.Name}}</h2>
-                </div>
-                <div class="flex items-center space-x-4">
-                  <div class="flex space-x-2">
-                    {{$passCount := 0}}
-                    {{$failCount := 0}}
-                    {{$skipCount := 0}}
-                    {{range .TestCases}}
-                    {{if eq .Status "pass"}}{{$passCount = add $passCount 1}}{{end}}
-                    {{if eq .Status "fail"}}{{$failCount = add $failCount 1}}{{end}}
-                    {{if eq .Status "skip"}}{{$skipCount = add $skipCount 1}}{{end}}
-                    {{end}}
-                    {{if gt $passCount 0}}<span
-                          class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">{{$passCount}}
-                      passed</span>{{end}}
-                    {{if gt $failCount 0}}<span
-                          class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">{{$failCount}}
-                      failed</span>{{end}}
-                    {{if gt $skipCount 0}}<span
-                          class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">{{$skipCount}}
-                      skipped</span>{{end}}
-                  </div>
-                  <span class="text-sm text-gray-500">{{len .TestCases}} test(s)</span>
-                </div>
-              </div>
-            </summary>
-
-            <div class="divide-y divide-gray-200">
-              {{range .TestCases}}
-              <div class="p-6">
-                <div class="flex items-start justify-between">
-                  <div class="flex items-start space-x-3 flex-1">
-                    <div class="flex-shrink-0">
-                      <span
-                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border {{statusClass .Status}}">
-                        {{statusIcon .Status}} {{.Status | title}}
-                      </span>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                      <h3 class="text-sm font-medium text-gray-900 font-mono">{{.Name}}</h3>
-                      <div class="mt-2 flex items-center space-x-4">
-                        <span class="text-sm text-gray-500">
-                          Duration: {{formatDuration .Duration}}
-                        </span>
-                      </div>
-
-                      {{if .Output}}
-                      <div class="mt-4">
-                        <details class="group">
-                          <summary class="cursor-pointer text-sm font-medium text-gray-700 hover:text-gray-900">
-                            <div class="flex items-center space-x-2">
-                              <svg class="w-4 h-4 text-gray-500 transition-transform duration-200 details-icon"
-                                   fill="none"
-                                   stroke="currentColor"
-                                   viewBox="0 0 24 24">
-                                <path stroke-linecap="round"
-                                      stroke-linejoin="round"
-                                      stroke-width="2"
-                                      d="M9 5l7 7-7 7"></path>
-                              </svg>
-                              <span>
-                                <span class="details-closed">Show output ({{len .Output}} line(s))</span>
-                                <span class="details-open hidden">Hide output</span>
-                              </span>
-                            </div>
-                          </summary>
-                          <div class="mt-3 bg-gray-900 rounded-md p-4 overflow-x-auto">
-                            <pre class="text-green-400 text-xs font-mono whitespace-pre-wrap">{{range .Output}}{{.}}
-{{end}}</pre>
-                          </div>
-                        </details>
-                      </div>
-                      {{end}}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              {{end}}
-            </div>
-          </details>
-        </div>
-        {{end}}
-      </div>
+  <main>
+    <div class="stats">
+      <div class="stat">Total Tests<strong>{{.TotalTests}}</strong></div>
+      <div class="stat">Passed<strong class="pass">{{.PassedTests}}</strong></div>
+      <div class="stat">Failed<strong class="fail">{{.FailedTests}}</strong></div>
+      <div class="stat">Skipped<strong class="skip">{{.SkippedTests}}</strong></div>
+      <div class="stat">Duration<strong>{{formatDuration .TotalDuration}}</strong></div>
     </div>
 
-    <!-- Go to Top Button -->
-    <button id="goToTop"
-            class="fixed bottom-8 right-8 bg-blue-500 hover:bg-blue-600 text-white p-3 rounded-full shadow-lg transition-all duration-300 opacity-0 invisible transform translate-y-4 hover:scale-110 z-50 cursor-pointer">
-      <svg class="w-6 h-6"
-           fill="none"
-           stroke="currentColor"
-           viewBox="0 0 24 24"
-           xmlns="http://www.w3.org/2000/svg">
-        <path stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
-      </svg>
-    </button>
+    {{if .Failed}}
+    <h2 class="fail">Failures</h2>
+    <div class="card">
+      <ul>
+        {{range $suite := .Suites}}
+        {{if .FailedOutsideTests}}
+        <li>
+          <div class="name fail">✗ {{.Name}}</div>
+          <pre>{{range .Output}}{{.}}
+{{end}}</pre>
+        </li>
+        {{end}}
+        {{range .TestCases}}
+        {{if eq .Status "fail"}}
+        <li>
+          <div class="row">
+            <span class="name fail grow">✗ {{.Name}}</span>
+            <span class="muted">{{$suite.Name}} · {{formatDuration .Duration}}</span>
+          </div>
+          {{if .Output}}{{template "output" .Output}}{{end}}
+        </li>
+        {{end}}
+        {{end}}
+        {{end}}
+      </ul>
+    </div>
+    {{end}}
 
-    <!-- Footer -->
-    <footer class="bg-white border-t border-gray-200 mt-12">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <p class="text-center text-sm text-gray-500">
-          Generated by <a target="_blank"
-             class="text-blue-400"
-             href="https://github.com/brpaz/go-test-html-report">go-test-html-report</a> on
-          {{.GeneratedAt}}
-        </p>
-      </div>
-    </footer>
-  </div>
+    {{if .Other}}
+    <h2>Other output</h2>
+    <pre>{{range .Other}}{{.}}
+{{end}}</pre>
+    {{end}}
+
+    {{if .Slowest}}
+    <h2>Slowest tests</h2>
+    <details class="card">
+      <summary>Top {{len .Slowest}}</summary>
+      <ul>
+        {{range .Slowest}}
+        <li class="row">
+          <span class="name grow">{{.Name}}</span>
+          <span class="muted">{{.Package}}</span>
+          <span>{{formatDuration .Duration}}</span>
+        </li>
+        {{end}}
+      </ul>
+    </details>
+    {{end}}
+
+    <h2>Test Packages</h2>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Filter by test or package name" aria-label="Filter by name">
+      <select id="status" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        <option value="pass">Passed</option>
+        <option value="fail">Failed</option>
+        <option value="skip">Skipped</option>
+      </select>
+      <button type="button" id="expandAll">Expand All</button>
+      <button type="button" id="collapseAll">Collapse All</button>
+    </div>
+
+    {{range .Suites}}
+    <details class="card suite" data-name="{{.Name}}" data-status="{{.Status}}" open>
+      <summary>
+        <span class="name {{.Status}}">{{.Name}}</span>
+        <span class="muted">
+          · {{len .TestCases}} test(s)
+          {{if .Passed}}· <span class="pass">{{.Passed}} passed</span>{{end}}
+          {{if .Failed}}· <span class="fail">{{.Failed}} failed</span>{{end}}
+          {{if .Skipped}}· <span class="skip">{{.Skipped}} skipped</span>{{end}}
+          {{if .FailedOutsideTests}}· <span class="fail">package failed</span>{{end}}
+          {{if .Duration}}· {{formatDuration .Duration}}{{end}}
+          {{if .Coverage}}· {{.Coverage}} coverage{{end}}
+        </span>
+      </summary>
+      <ul>
+        {{range .Tests}}{{template "test" .}}{{end}}
+      </ul>
+    </details>
+    {{end}}
+  </main>
+
+  <footer>
+    Generated by <a target="_blank" href="https://github.com/brpaz/go-test-html-report">go-test-html-report</a> on {{.GeneratedAt}}
+  </footer>
 
   <script>
-    // Add some interactivity
-    document.addEventListener('DOMContentLoaded', function () {
-      // Smooth scrolling for anchor links
-      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-          e.preventDefault();
-          document.querySelector(this.getAttribute('href')).scrollIntoView({
-            behavior: 'smooth'
-          });
-        });
+    const search = document.getElementById('search');
+    const status = document.getElementById('status');
+    const suites = document.querySelectorAll('.suite');
+
+    // A node stays visible when it or any of its subtests matches.
+    function filterTest(item, query, parentMatches) {
+      const nameMatches = parentMatches || item.dataset.name.toLowerCase().includes(query);
+      let visible = nameMatches && (!status.value || item.dataset.status === status.value);
+      item.querySelectorAll(':scope > ul > li').forEach(child => {
+        visible = filterTest(child, query, nameMatches) || visible;
       });
+      item.hidden = !visible;
+      return visible;
+    }
 
-      // Go to Top button functionality
-      const goToTopButton = document.getElementById('goToTop');
-
-      // Show/hide button based on scroll position
-      function toggleGoToTopButton() {
-        if (window.scrollY > 300) {
-          goToTopButton.classList.remove('opacity-0', 'invisible', 'translate-y-4');
-          goToTopButton.classList.add('opacity-100', 'visible', 'translate-y-0');
-        } else {
-          goToTopButton.classList.add('opacity-0', 'invisible', 'translate-y-4');
-          goToTopButton.classList.remove('opacity-100', 'visible', 'translate-y-0');
-        }
-      }
-
-      // Listen for scroll events
-      window.addEventListener('scroll', toggleGoToTopButton);
-
-      // Go to top when button is clicked
-      goToTopButton.addEventListener('click', function () {
-        window.scrollTo({
-          top: 0,
-          behavior: 'smooth'
+    function applyFilters() {
+      const query = search.value.toLowerCase();
+      suites.forEach(suite => {
+        const nameMatches = suite.dataset.name.toLowerCase().includes(query);
+        let visible = nameMatches && (!status.value || suite.dataset.status === status.value);
+        suite.querySelectorAll(':scope > ul > li').forEach(item => {
+          visible = filterTest(item, query, nameMatches) || visible;
         });
+        suite.hidden = !visible;
       });
+    }
 
-      // Initial check
-      toggleGoToTopButton();
-
-      // Package expand/collapse functionality
-      const expandAllBtn = document.getElementById('expandAll');
-      const collapseAllBtn = document.getElementById('collapseAll');
-
-      if (expandAllBtn && collapseAllBtn) {
-        expandAllBtn.addEventListener('click', function (e) {
-          e.preventDefault();
-          // Only target package details (those with class 'group' in the test suites section)
-          document.querySelectorAll('.space-y-4 > div > details.group').forEach(details => {
-            details.open = true;
-          });
-        });
-
-        collapseAllBtn.addEventListener('click', function (e) {
-          e.preventDefault();
-          // Only target package details (those with class 'group' in the test suites section)
-          document.querySelectorAll('.space-y-4 > div > details.group').forEach(details => {
-            details.open = false;
-          });
-        });
-      }
-
-      // Handle details text and icon toggling for output sections
-      document.querySelectorAll('details.group').forEach(details => {
-        details.addEventListener('toggle', function () {
-          const closedText = this.querySelector('.details-closed');
-          const openText = this.querySelector('.details-open');
-          const icon = this.querySelector('.details-icon');
-
-          if (closedText && openText) {
-            if (this.open) {
-              closedText.classList.add('hidden');
-              openText.classList.remove('hidden');
-              if (icon) {
-                icon.style.transform = 'rotate(90deg)';
-              }
-            } else {
-              closedText.classList.remove('hidden');
-              openText.classList.add('hidden');
-              if (icon) {
-                icon.style.transform = 'rotate(0deg)';
-              }
-            }
-          }
-        });
-      });
-    });
+    search.addEventListener('input', applyFilters);
+    status.addEventListener('change', applyFilters);
+    document.getElementById('expandAll').addEventListener('click', () => suites.forEach(s => { s.open = true; }));
+    document.getElementById('collapseAll').addEventListener('click', () => suites.forEach(s => { s.open = false; }));
   </script>
 </body>
 
 </html>
+
+{{define "test"}}
+<li data-name="{{.Name}}" data-status="{{.Status}}">
+  <div class="row">
+    <span class="{{.Status}}" title="{{.Status}}">{{statusIcon .Status}}</span>
+    <span class="name grow">{{.ShortName}}</span>
+    <span class="muted">{{formatDuration .Duration}}</span>
+  </div>
+  {{if .Output}}{{template "output" .Output}}{{end}}
+  {{if .Subtests}}<ul>{{range .Subtests}}{{template "test" .}}{{end}}</ul>{{end}}
+</li>
+{{end}}
+
+{{define "output"}}
+<details>
+  <summary class="muted">Output ({{len .}} line(s))</summary>
+  <pre>{{range .}}{{.}}
+{{end}}</pre>
+</details>
+{{end}}
