@@ -20,9 +20,7 @@ jobs:
           # Draftsman walks the commit history locally.
           fetch-depth: 0
 
-      # Not pinned to a commit SHA: the action downloads its binary from the
-      # release named by the ref it was invoked with, so the ref must be a tag.
-      - uses: brpaz/draftsman@v0.4.0
+      - uses: brpaz/draftsman@52ab7afc35f24c680bf9629270c46d74db587b0c # v0.4.0
         with:
           command: draft
           backend: github
