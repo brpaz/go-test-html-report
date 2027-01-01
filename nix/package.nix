@@ -5,7 +5,7 @@ buildGoModule {
   version = "0.1.3";
   src = ../.;
   subPackages = [ "cmd/go-test-html-report" ];
-  vendorHash = "sha256-Ld0nVtjHTcws03etLguxsxzfEKzod8LdGMHbFEjvUws=";
+  vendorHash = "sha256-u687oTunnBGlzK0WlXOHdfLsbqv/fYVrp0UyjDt95JA=";
   ldflags = [
     "-s"
     "-w"
