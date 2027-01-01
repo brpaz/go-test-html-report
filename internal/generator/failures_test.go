@@ -2,8 +2,11 @@ package generator_test
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -55,4 +58,40 @@ func TestGenerate_Summary(t *testing.T) {
 	require.NoError(t, err)
 	assert.Contains(t, string(content), "previous step")
 	assert.Contains(t, string(content), "undefined: missingFunc")
+}
+
+func TestGenerate_SubtestNesting(t *testing.T) {
+	t.Parallel()
+
+	var input strings.Builder
+	// "sub/slash" is a single subtest whose name contains a slash.
+	for _, name := range []string{"TestP", "TestP/sub/slash", "TestP/group", "TestP/group/leaf", "TestQ"} {
+		fmt.Fprintf(&input, `{"Action":"pass","Package":"pkg","Test":%q}`+"\n", name)
+	}
+
+	html, err := generate(t, input.String())
+	require.NoError(t, err)
+
+	// The depth of each test is the number of list items enclosing it.
+	depths := map[string]int{}
+	depth := 0
+	for _, match := range regexp.MustCompile(`<li data-name="([^"]*)"|</li>`).FindAllStringSubmatch(html, -1) {
+		if match[0] == "</li>" {
+			// Other sections have list items too; they never nest.
+			depth = max(depth-1, 0)
+			continue
+		}
+		depths[match[1]] = depth
+		depth++
+	}
+
+	assert.Equal(t, map[string]int{
+		"TestP":            0,
+		"TestP/sub/slash":  1,
+		"TestP/group":      1,
+		"TestP/group/leaf": 2,
+		"TestQ":            0,
+	}, depths)
+	assert.Contains(t, html, ">sub/slash<")
+	assert.Contains(t, html, ">leaf<")
 }
