@@ -20,7 +20,7 @@ jobs:
           # Draftsman walks the commit history locally.
           fetch-depth: 0
 
-      - uses: brpaz/draftsman@52ab7afc35f24c680bf9629270c46d74db587b0c # v0.4.0
+      - uses: brpaz/draftsman@5521a55b85968a76dca71bc7edfc3b9d6a95e1a2 # v0.4.1
         with:
           command: draft
           backend: github
