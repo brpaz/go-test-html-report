@@ -65,7 +65,7 @@ jobs:
             --format testname \
             --junitfile reports/test-result.xml \
             --jsonfile reports/test-result.json \
-              --  -coverprofile=reports/coverage.out -covermode=atomic ./...
+              --  -coverprofile=reports/coverage.out -covermode=atomic -coverpkg=./... ./...
 
       - name: Upload test results artifact
         if: ${{ !cancelled() }}
