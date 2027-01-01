@@ -30,8 +30,9 @@ func TestParse(t *testing.T) {
 {"Time":"2025-09-27T14:30:01Z","Action":"run","Package":"github.com/example/pkg","Test":"TestFail"}
 {"Time":"2025-09-27T14:30:02Z","Action":"fail","Package":"github.com/example/pkg","Test":"TestFail","Elapsed":1.0}
 `
-		suites, err := test2json.Parse([]byte(testData))
+		result, err := test2json.Parse([]byte(testData))
 		assert.NoError(t, err)
+		suites := result.TestSuites
 		require.Len(t, suites, 1)
 
 		suite := suites[0]
@@ -61,8 +62,9 @@ func TestParse(t *testing.T) {
 {"Time":"2025-09-27T14:30:02Z","Action":"fail","Package":"pkg2","Test":"Test2","Elapsed":1.0}
 `
 
-		suites, err := test2json.Parse([]byte(testData))
+		result, err := test2json.Parse([]byte(testData))
 		assert.NoError(t, err)
+		suites := result.TestSuites
 		assert.Len(t, suites, 2)
 
 		// Verify each package has its tests
@@ -85,8 +87,9 @@ func TestParse(t *testing.T) {
 {"Time":"2025-09-27T14:30:01Z","Action":"pass","Package":"test","Test":"TestOutput","Elapsed":1.0}
 `
 
-		suites, err := test2json.Parse([]byte(testData))
+		result, err := test2json.Parse([]byte(testData))
 		assert.NoError(t, err)
+		suites := result.TestSuites
 		require.Len(t, suites, 1)
 		require.Len(t, suites[0].TestCases, 1)
 
@@ -99,17 +102,19 @@ func TestParse(t *testing.T) {
 
 	t.Run("handles empty input gracefully", func(t *testing.T) {
 		t.Parallel()
-		suites, err := test2json.Parse([]byte(""))
+		result, err := test2json.Parse([]byte(""))
 		assert.NoError(t, err)
+		suites := result.TestSuites
 		assert.Empty(t, suites)
 	})
 
 	t.Run("rejects invalid JSON input", func(t *testing.T) {
 		t.Parallel()
 		testData := `invalid json content`
-		suites, err := test2json.Parse([]byte(testData))
+		result, err := test2json.Parse([]byte(testData))
 		assert.Error(t, err)
-		assert.Nil(t, suites)
+		suites := result.TestSuites
+		assert.Empty(t, suites)
 	})
 
 	t.Run("rejects malformed JSON lines", func(t *testing.T) {
@@ -117,8 +122,50 @@ func TestParse(t *testing.T) {
 		testData := `{"Time":"2025-09-27T14:30:00Z","Action":"start","Package":"test"}
 {invalid json line}
 `
-		suites, err := test2json.Parse([]byte(testData))
+		result, err := test2json.Parse([]byte(testData))
 		assert.Error(t, err)
-		assert.Nil(t, suites)
+		suites := result.TestSuites
+		assert.Empty(t, suites)
+	})
+
+	t.Run("attaches compiler errors to the failed package", func(t *testing.T) {
+		t.Parallel()
+		testData := `{"ImportPath":"pkg [pkg.test]","Action":"build-output","Output":"a.go:1: undefined: x\n"}
+{"Action":"fail","Package":"pkg","FailedBuild":"pkg [pkg.test]"}
+`
+		result, err := test2json.Parse([]byte(testData))
+		require.NoError(t, err)
+		require.Len(t, result.TestSuites, 1)
+		assert.Contains(t, result.TestSuites[0].Output, "a.go:1: undefined: x")
+		assert.True(t, result.Failed())
+	})
+
+	t.Run("treats an interrupted test as failed", func(t *testing.T) {
+		t.Parallel()
+		result, err := test2json.Parse([]byte(`{"Action":"run","Package":"pkg","Test":"TestHang"}`))
+		require.NoError(t, err)
+		assert.True(t, result.Failed())
+	})
+
+	t.Run("keeps non-JSON lines and detects go command failures", func(t *testing.T) {
+		t.Parallel()
+		testData := "FAIL\tpkg [setup failed]\n" + `{"Action":"pass","Package":"other"}`
+		result, err := test2json.Parse([]byte(testData))
+		require.NoError(t, err)
+		assert.Equal(t, []string{"FAIL\tpkg [setup failed]"}, result.Other)
+		assert.True(t, result.Failed())
+	})
+
+	t.Run("sorts packages and reads coverage", func(t *testing.T) {
+		t.Parallel()
+		testData := `{"Action":"pass","Package":"b"}
+{"Action":"output","Package":"a","Output":"coverage: 75.5% of statements\n"}
+`
+		result, err := test2json.Parse([]byte(testData))
+		require.NoError(t, err)
+		require.Len(t, result.TestSuites, 2)
+		assert.Equal(t, "a", result.TestSuites[0].Name)
+		assert.Equal(t, "75.5%", result.TestSuites[0].Coverage)
+		assert.False(t, result.Failed())
 	})
 }

@@ -65,7 +65,7 @@ jobs:
             --format testname \
             --junitfile reports/test-result.xml \
             --jsonfile reports/test-result.json \
-              --  -coverprofile=reports/coverage.out -covermode=atomic ./internal/...
+              --  -coverprofile=reports/coverage.out -covermode=atomic -coverpkg=./... ./...
 
       - name: Upload test results artifact
         if: ${{ !cancelled() }}
@@ -82,10 +82,25 @@ jobs:
           files: ./reports/coverage.out
           token: ${{ secrets.CODECOV_TOKEN }}
 
+  nix:
+    name: Nix flake
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - name: Check flake
+        run: nix flake check --all-systems
+
+      - name: Build package
+        run: nix build --print-build-logs
+
   snapshot:
     name: Snapshot
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
-    needs: [lint, test]
+    needs: [lint, test, nix]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -113,7 +128,7 @@ jobs:
   release:
     name: Release
     if: github.event_name == 'release' && github.event.action == 'published'
-    needs: [lint, test]
+    needs: [lint, test, nix]
     runs-on: ubuntu-latest
     permissions:
       contents: write

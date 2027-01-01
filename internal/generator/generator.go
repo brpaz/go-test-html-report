@@ -6,25 +6,30 @@ import (
 	"errors"
 	"fmt"
 	"html/template"
+	"io"
 	"os"
 	"time"
+
+	texttemplate "text/template"
 
 	"github.com/brpaz/go-test-html-report/internal/report"
 	"github.com/brpaz/go-test-html-report/internal/test2json"
 )
 
-//go:embed templates/*.html
+//go:embed templates
 var templateFS embed.FS
 
 var (
 	ErrInputFileIsRequired   = errors.New("input file or stdin data is required")
 	ErrOutputFileIsRequired  = errors.New("output file is required")
 	ErrInputFileDoesNotExist = errors.New("input file does not exist")
+	ErrTestsFailed           = errors.New("tests failed")
 )
 
 const (
-	ReportTemplate = "templates/report.html"
-	ReportTitle    = "Go Test Report"
+	ReportTemplate  = "templates/report.html"
+	SummaryTemplate = "templates/summary.md"
+	ReportTitle     = "Go Test Report"
 )
 
 // HTMLGenerator is the main struct for generating HTML reports.
@@ -33,6 +38,10 @@ type HTMLGenerator struct {
 	InputData  []byte
 	OutputFile string
 	Title      string
+	// SummaryFile receives a Markdown summary. It is appended to, so that it
+	// can point at $GITHUB_STEP_SUMMARY.
+	SummaryFile string
+	FailOnError bool
 }
 
 // Validate checks if the HTMLGenerator has valid configuration.
@@ -91,6 +100,21 @@ func WithInputData(data []byte) Option {
 	}
 }
 
+// WithSummaryFile appends a Markdown summary of the results to the given file.
+func WithSummaryFile(summaryFile string) Option {
+	return func(g *HTMLGenerator) {
+		g.SummaryFile = summaryFile
+	}
+}
+
+// WithFailOnError makes Generate return ErrTestsFailed, after writing the
+// report, when the results contain a failure.
+func WithFailOnError(failOnError bool) Option {
+	return func(g *HTMLGenerator) {
+		g.FailOnError = failOnError
+	}
+}
+
 // New creates a new HTMLReportGenerator with the provided options.
 func New(opts ...Option) (*HTMLGenerator, error) {
 	g := &HTMLGenerator{
@@ -105,18 +129,6 @@ func New(opts ...Option) (*HTMLGenerator, error) {
 	}
 
 	return g, nil
-}
-
-// TemplateData holds the data passed to the HTML template
-type TemplateData struct {
-	TestSuites    []report.TestSuite
-	GeneratedAt   string
-	Title         string
-	TotalTests    int
-	PassedTests   int
-	FailedTests   int
-	SkippedTests  int
-	TotalDuration float64
 }
 
 // Generate generates the HTML report from the input file or data to the output file.
@@ -135,100 +147,71 @@ func (g *HTMLGenerator) Generate(ctx context.Context) error {
 		}
 	}
 
-	testSuites, err := test2json.Parse(data)
+	result, err := test2json.Parse(data)
 	if err != nil {
 		return fmt.Errorf("failed to parse input file: %w", err)
 	}
 
-	templateData := g.prepareTemplateData(testSuites)
+	templateData := newTemplateData(result)
+	templateData.Title = g.Title
+	templateData.GeneratedAt = time.Now().Format(time.RFC3339)
 
-	// Create and parse template
 	tmpl, err := template.New("report.html").Funcs(template.FuncMap{
-		"statusClass":    g.getStatusClass,
-		"statusIcon":     g.getStatusIcon,
-		"formatDuration": g.formatDuration,
-		"add":            func(a, b int) int { return a + b },
-		"title": func(s string) string {
-			if len(s) == 0 {
-				return s
-			}
-			return fmt.Sprintf("%c%s", s[0]-32, s[1:])
-		},
+		"formatDuration": formatDuration,
+		"statusIcon":     statusIcon,
 	}).ParseFS(templateFS, ReportTemplate)
 	if err != nil {
 		return fmt.Errorf("failed to parse template: %w", err)
 	}
 
-	// Create output file
-	outFile, err := os.Create(g.OutputFile)
-	if err != nil {
-		return fmt.Errorf("failed to create output file: %w", err)
-	}
-	defer func() { _ = outFile.Close() }()
-
-	// Execute template
-	if err := tmpl.Execute(outFile, templateData); err != nil {
-		return fmt.Errorf("failed to execute template: %w", err)
+	if err := writeTemplate(g.OutputFile, os.O_TRUNC, tmpl, templateData); err != nil {
+		return err
 	}
 
-	fmt.Printf("HTML report generated successfully: %s\n", g.OutputFile)
-	return nil
-}
-
-// prepareTemplateData calculates test statistics for the template
-func (g *HTMLGenerator) prepareTemplateData(testSuites []report.TestSuite) TemplateData {
-	var totalTests, passedTests, failedTests, skippedTests int
-	var totalDuration float64
-
-	for _, suite := range testSuites {
-		for _, testCase := range suite.TestCases {
-			totalTests++
-			totalDuration += testCase.Duration
-			switch testCase.Status {
-			case "pass":
-				passedTests++
-			case "fail":
-				failedTests++
-			case "skip":
-				skippedTests++
-			}
+	if g.SummaryFile != "" {
+		summary, err := texttemplate.New("summary.md").Funcs(texttemplate.FuncMap{
+			"formatDuration": formatDuration,
+		}).ParseFS(templateFS, SummaryTemplate)
+		if err != nil {
+			return fmt.Errorf("failed to parse summary template: %w", err)
+		}
+		if err := writeTemplate(g.SummaryFile, os.O_APPEND, summary, templateData); err != nil {
+			return err
 		}
 	}
 
-	return TemplateData{
-		TestSuites:    testSuites,
-		GeneratedAt:   time.Now().Format(time.RFC3339),
-		Title:         g.Title,
-		TotalTests:    totalTests,
-		PassedTests:   passedTests,
-		FailedTests:   failedTests,
-		SkippedTests:  skippedTests,
-		TotalDuration: totalDuration,
+	fmt.Printf("HTML report generated successfully: %s\n", g.OutputFile)
+
+	if g.FailOnError && result.Failed() {
+		return ErrTestsFailed
 	}
+	return nil
 }
 
-// getStatusClass returns Tailwind CSS classes for test status
-func (g *HTMLGenerator) getStatusClass(status string) string {
-	switch status {
-	case "pass":
-		return "bg-green-100 text-green-800 border-green-200"
-	case "fail":
-		return "bg-red-100 text-red-800 border-red-200"
-	case "skip":
-		return "bg-yellow-100 text-yellow-800 border-yellow-200"
-	default:
-		return "bg-gray-100 text-gray-800 border-gray-200"
-	}
+type executor interface {
+	Execute(w io.Writer, data any) error
 }
 
-// getStatusIcon returns an icon for test status
-func (g *HTMLGenerator) getStatusIcon(status string) string {
+func writeTemplate(path string, mode int, tmpl executor, data templateData) (err error) {
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|mode, 0o644)
+	if err != nil {
+		return fmt.Errorf("failed to create output file: %w", err)
+	}
+	defer func() { err = errors.Join(err, file.Close()) }()
+
+	if err := tmpl.Execute(file, data); err != nil {
+		return fmt.Errorf("failed to execute template: %w", err)
+	}
+	return nil
+}
+
+func statusIcon(status string) string {
 	switch status {
-	case "pass":
+	case report.StatusPass:
 		return "✓"
-	case "fail":
+	case report.StatusFail:
 		return "✗"
-	case "skip":
+	case report.StatusSkip:
 		return "⚠"
 	default:
 		return "?"
@@ -236,7 +219,7 @@ func (g *HTMLGenerator) getStatusIcon(status string) string {
 }
 
 // formatDuration formats duration in seconds to a readable string
-func (g *HTMLGenerator) formatDuration(seconds float64) string {
+func formatDuration(seconds float64) string {
 	if seconds < 0.001 {
 		return "< 1ms"
 	}
