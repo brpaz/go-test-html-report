@@ -1,0 +1,29 @@
+name: Draftsman
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  update_release_draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Draftsman walks the commit history locally.
+          fetch-depth: 0
+
+      # Not pinned to a commit SHA: the action downloads its binary from the
+      # release named by the ref it was invoked with, so the ref must be a tag.
+      - uses: brpaz/draftsman@v0.4.0
+        with:
+          command: draft
+          backend: github
+          token: ${{ secrets.GITHUB_TOKEN }}

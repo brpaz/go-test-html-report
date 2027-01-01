@@ -15,20 +15,43 @@
   "minimumReleaseAge": "3 days",
   "vulnerabilityAlerts": {
     "enabled": true,
-    "labels": ["security"]
+    "labels": [
+      "security"
+    ]
   },
   "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["minor", "patch"],
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
       "groupName": "github actions"
     },
     {
       "description": "Digest updates have no release timestamp, which keeps minimumReleaseAge pending",
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["digest", "pin", "pinDigest"],
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
       "minimumReleaseAge": null
+    },
+    {
+      "description": "draftsman downloads its binary from the release named by the action ref, so it must stay a tag",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "brpaz/draftsman"
+      ],
+      "pinDigests": false
     }
   ]
 }
